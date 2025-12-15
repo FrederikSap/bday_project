@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>Keppies Verjaardag Coupons</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #ffe6f0, #fff0f5);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        text-align: center;
+        overflow: hidden;
+    }
+    h1 {
+        color: #d6336c;
+        animation: slideDown 1s ease-out;
+    }
+    button {
+        padding: 15px 30px;
+        font-size: 18px;
+        background-color: #ff69b4;
+        border: none;
+        border-radius: 10px;
+        color: white;
+        cursor: pointer;
+        margin-top: 20px;
+        transition: transform 0.2s, background-color 0.2s;
+    }
+    button:hover {
+        background-color: #ff1493;
+        transform: scale(1.05);
+    }
+    button:active {
+        transform: scale(0.95);
+    }
+    #coupon {
+        margin-top: 30px;
+        font-size: 22px;
+        color: #880e4f;
+        text-align: center;
+        opacity: 0;
+        transform: translateY(-20px);
+        transition: opacity 0.5s, transform 0.5s;
+    }
+    #couponImages {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 20px;
+    }
+    #couponImages img {
+        display: none;
+        max-width: 500px;   /* 4x zo groot */
+        margin: 12px;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        opacity: 0;
+        transform: translateY(-20px);
+        transition: opacity 0.5s, transform 0.5s;
+    }
+    /* Keyframe animations */
+    @keyframes slideDown {
+        0% { transform: translateY(-50px); opacity: 0; }
+        100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+        40% { transform: translateY(-15px); }
+        60% { transform: translateY(-7px); }
+    }
+</style>
+</head>
+<body>
+
+<h1>🎁 Keppies Verjaardag Coupons 🎁</h1>
+<button onclick="drawCoupon()">Klik hier om te ontdekken wat jouw fantastische man voor jou in petto heeft vandaag</button>
+<div id="coupon"></div>
+
+<div id="couponImages">
+    <img id="img1" src="" alt="">
+    <img id="img2" src="" alt="">
+    <img id="img3" src="" alt="">
+    <img id="img4" src="" alt="">
+    <img id="img5" src="" alt="">
+</div>
+
+<script>
+const defaultCoupons = [
+    "RomCom naar keuze, 100% aandacht en innige knuffel",
+    "Long-overdue Striptease",
+    "1h massage (moet niet in 1 setting geclaimd worden)",
+    "Ticket-to-ride",
+    "Mega-hug ~10 minutes (wel in 1 keer te claimen)",
+    "50 I love you's in een dag",
+    "VVVVVVongolééééé (met verse pasta)"
+];
+
+const couponImages = [
+    "IMG-20221111-WA0023.jpg", // 1e coupon afbeelding
+    "IMG-20221220-WA0006.jpg", // 2e coupon afbeelding
+    "IMG-20221221-WA0006.jpg", // 3e coupon afbeelding
+    "IMG-20230617-WA0012.jpg", // 4e coupon afbeelding
+    "IMG-20230804-WA0005.jpg", // 5e coupon afbeelding
+    "IMG-20231020-WA0030.jpg", // 6e coupon afbeelding
+    "IMG-20231217-WA0017.jpg"  // 7e coupon afbeelding
+];
+
+function drawCoupon() {
+    const today = new Date().toISOString().split('T')[0];
+
+    let availableCoupons = JSON.parse(localStorage.getItem('availableCoupons'));
+    let lastCouponIndex = parseInt(localStorage.getItem('lastCouponIndex'));
+    let lastRedeemDate = localStorage.getItem('lastRedeemDate');
+    let lastCoupon = localStorage.getItem('lastCoupon');
+    let cycleStart = localStorage.getItem('cycleStart');
+
+    if (!availableCoupons || isNaN(lastCouponIndex)) {
+        availableCoupons = [...defaultCoupons];
+        lastCouponIndex = -1;
+        lastRedeemDate = null;
+        lastCoupon = null;
+        cycleStart = today;
+        localStorage.setItem('availableCoupons', JSON.stringify(availableCoupons));
+        localStorage.setItem('lastCouponIndex', lastCouponIndex);
+        localStorage.setItem('lastRedeemDate', lastRedeemDate);
+        localStorage.setItem('lastCoupon', lastCoupon);
+        localStorage.setItem('cycleStart', cycleStart);
+    }
+
+    const couponDiv = document.getElementById('coupon');
+    const imgSlots = [
+        document.getElementById('img1'),
+        document.getElementById('img2'),
+        document.getElementById('img3'),
+        document.getElementById('img4'),
+        document.getElementById('img5')
+    ];
+
+    if (lastRedeemDate === today) {
+        couponDiv.innerText =
+            `Neenee, maar eentje per dag. Vandaag zal dit moeten volstaan:\n"${lastCoupon}"`;
+
+        // Toon de afbeelding van vandaag
+        const img = document.getElementById("img1");
+        img.src = couponImages[lastCouponIndex];
+        img.style.display = "block";
+        img.style.opacity = 1;
+        img.style.transform = "translateY(0)";
+
+        couponDiv.style.opacity = 1;
+        couponDiv.style.transform = "translateY(0)";
+        return;
+}
+
+
+    if (lastCouponIndex + 1 >= availableCoupons.length) {
+        const startDate = new Date(cycleStart);
+        const nextYear = new Date(startDate);
+        nextYear.setFullYear(nextYear.getFullYear() + 1);
+        const todayDate = new Date();
+        const diffTime = nextYear - todayDate;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        couponDiv.innerText = `Dat waren ze alweer voor dit jaar! Nog maar ${diffDays} dagen geduld voor een nieuwe lading.`;
+        couponDiv.style.opacity = 1;
+        couponDiv.style.transform = "translateY(0)";
+        couponDiv.style.animation = "bounce 0.6s";
+        return;
+    }
+
+    lastCouponIndex += 1;
+    const coupon = availableCoupons[lastCouponIndex];
+
+    localStorage.setItem('lastCouponIndex', lastCouponIndex);
+    localStorage.setItem('lastRedeemDate', today);
+    localStorage.setItem('lastCoupon', coupon);
+
+    couponDiv.innerText = `De keppies-coupon van vandaag is:\n"${coupon}"`;
+
+    // Toon de afbeelding in de eerste lege slot
+    for (let slot of imgSlots) {
+        if (slot.getAttribute("src") === "") {
+            slot.setAttribute("src", couponImages[lastCouponIndex]);
+            slot.style.display = "block";
+
+            slot.style.opacity = 0;
+            slot.style.transform = "translateY(-20px)";
+            setTimeout(() => {
+                slot.style.opacity = 1;
+                slot.style.transform = "translateY(0)";
+            }, 50);
+
+            break;
+        }
+    }
+
+
+
+    // Fade-in effect voor de coupontekst
+    couponDiv.style.opacity = 0;
+    couponDiv.style.transform = "translateY(-20px)";
+    setTimeout(() => {
+        couponDiv.style.opacity = 1;
+        couponDiv.style.transform = "translateY(0)";
+    }, 50);
+}
+</script>
+
+</body>
+</html>
